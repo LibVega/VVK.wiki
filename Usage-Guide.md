@@ -77,7 +77,7 @@ There are additionally a few utility types:
 
 ## Using the API
 
-To use the raw API, just make function calls and objects like you would with the standard C API. Other than a few naming changes, the code should be pretty straightforward to translate from any tutorial or code base that utilizes the C API.
+To use the raw API, just make function calls and objects like you would with the standard C API. Other than a few naming changes, the code should be pretty straightforward to translate from any tutorial or code base that utilizes the C API. The main difference is that you have to initialize function tables for the instance and device.
 
 To use the OOP wrappers, the following functionalities are important (in approximate order-of-operations):
 
