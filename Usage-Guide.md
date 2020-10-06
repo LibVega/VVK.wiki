@@ -1,6 +1,6 @@
 This page is a quick overview about how to use the library in a project to interact with the Vulkan runtime.
 
-To start, simply add a reference to `VVK.dll` or the Nuget package in your project.
+To start, simply add a reference to `VVK.dll` or the Nuget package in your project. Your project needs to be targeting .NET 5 and C# 9.
 
 ## Namespaces
 
