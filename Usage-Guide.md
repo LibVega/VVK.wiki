@@ -8,7 +8,7 @@ VVK contains two namespaces, `Vk` and `VVK`.
 
 The `Vk` namespace contains the raw generated API code, as well as a few hand-coded utility types (such as `Vk.FixedString`), which map directly to Vulkan API concepts. The naming for the types within this namespace is explained on the [[Naming Conventions]] page.
 
-The `VVK` namespace contains the OOP wrapper types for the core API objects, as well as a few exception and library utility types. The types that wrap API objects are `VulkanInstance`, `VulkanPhysicalDevice`, `VulkanDevice`, `VulkanQueue`, and `VulkanCommandBuffer`. There is additionally a `VulkanResult` type that wraps a `Vk.Result` value with more information about call sites and function names. The only object required for use in this namespace is `VulkanResult`, which is integrated into the API. The other objects can be completely ignored in favor of using the API directly.
+The `VVK` namespace contains the OOP wrapper types for the core API objects, as well as a few exception and library utility types. The types that wrap API objects are `VulkanInstance`, `VulkanPhysicalDevice`, `VulkanDevice`, `VulkanQueue`, and `VulkanCommandBuffer`. These objects can be completely ignored in favor of using the raw API directly.
 
 ## API Types
 
@@ -53,10 +53,6 @@ These are a small set of special hand-crafted types that are used in place of ty
 * `Vk.FixedString` - a fixed-size struct that replaces `char[]` fields for in-place string data.
 * `Vk.LUID` and `Vk.UUID` - Fixed-size structs that contain in-place LUID and UUID values.
 * `Vk.Version` - A replacement for the uint32 version values found in the API, and the `VK_MAKE_VERSION` macro.
-
-### `VVK.VulkanResult`
-
-This is a special struct type that replaces the normal `VkResult` value for applicable functions. It contains the return value, as well as the name of the function that returned the value. It is implicitly cast to a `VkResult` value, so direct comparisons are possible. Additionally, it provides a `Throw()` function that will generate an exception for values other than `VK_SUCCESS`, which includes the function name and call stack information, to help with debugging. This function is decorated with `[Conditional("DEBUG")]` to remove it from release builds.
 
 ## OOP Wrapper Types
 
