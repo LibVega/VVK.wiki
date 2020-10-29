@@ -27,6 +27,15 @@ Examples:
 * `VK_IMAGE_TYPE_1D` -> `E1D` (in the `ImageType` enum)
 * `VK_MEMORY_ALLOCATE_DEVICE_MASK_BIT` -> `DeviceMask` (in the `MemoryAllocateFlags` enum)
 
+### Handles
+
+Handle types are split into two different components in the API. The raw handles (basically just a wrapped `void*`) are in the type `Vk.Handle<TYPE>`, where `TYPE` matches one of the wrapper classes generated for the handles. These wrapper classes have names like the struct types, but contain references to function tables and related handles, as well as the functions related to the object. These can be freely cast to the raw handle types, making them a nice solution to keeping the raw handles compatible with unmanaged code.
+
+Examples:
+
+* `Vk.Instance` and the associated `Vk.Handle<Vk.Instance>`
+* `Vk.Device` and the associated `Vk.Handle<Vk.Device>`
+
 ### Constants
 
 Constant values keep their API names, minus the "VK\_", and get placed in the `Vk.Constants` static class. This includes the "\*\_SPEC\_VERSION" and "\*\_EXTENSION\_NAME" constants.
