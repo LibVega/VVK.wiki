@@ -1,18 +1,16 @@
-This page is a quick overview about how to use the library in a project to interact with the Vulkan runtime.
+This page is an overview about the types in the library, and how to use the library.
 
 To start, simply add a reference to `VVK.dll` or the Nuget package in your project. Your project needs to be targeting .NET 5 and C# 9.
 
 ## Namespaces
 
-VVK contains two namespaces, `Vk` and `VVK`. 
+VVK contains a single root namespace: `Vk`. This namespace contains the raw generated API code, as well as a few hand-coded utility types (such as `Vk.FixedString`), which map directly to Vulkan API concepts. The naming for the types within this namespace is explained on the [[Naming Conventions]] page.
 
-The `Vk` namespace contains the raw generated API code, as well as a few hand-coded utility types (such as `Vk.FixedString`), which map directly to Vulkan API concepts. The naming for the types within this namespace is explained on the [[Naming Conventions]] page.
-
-The `VVK` namespace contains the OOP wrapper types for the core API objects, as well as a few exception and library utility types. The types that wrap API objects are `VulkanInstance`, `VulkanPhysicalDevice`, `VulkanDevice`, `VulkanQueue`, and `VulkanCommandBuffer`. These objects can be completely ignored in favor of using the raw API directly.
+Within this root namespace are other namespaces corresponding to the extension vendors (e.g. `KHR`, `EXT`, `NV`, ect...). There is additionally a `Vk.Extras` namespace which contains some extensions and exceptions for `Vk.Result` values, and will be the place where future types are added that are not directly related to the Vulkan API.
 
 ## API Types
 
-There are a few different type concepts within the API that map closely to the Vulkan C API. All generated types (except for two) are either `enum`s or `struct`s, there are no other reference types in the API.
+Most of the API types are pretty straightforward, except for some instances where the difference between C and C# necessitated some additions or changes.
 
 ### Enums
 
@@ -24,13 +22,13 @@ Bitmasks are named integer values (similar to enums), which have special values 
 
 ### "Untyped" Structs
 
-These are API structs that are "untyped", in that they do not have a `VkStructureType` enum as their first field. In the generated API, they are simple `struct` types that use `LayoutKind.Sequential` to be a binary match with the associated C-struct type.
+These are API structs that are "untyped", in that they do not have a `VkStructureType` enum as their first field. In the generated API, they are simple `struct` types that use `LayoutKind.Sequential` to be a binary match with the associated C-struct type. Native alignment rules are followed for x64 (the only supported architecture), making them binary compatible and preventing the need for expensive marshaling operations to be applied when interacting with native code.
 
 ### "Typed" Structs
 
-These are API structs that are considered "typed", and have a `VkStructureType` enum as their first field. Since C# structs do not allow custom default initialization, there are special `New(out)` and `Init(ref)` static functions added to these types which set the structure type field to the correct value. If you are not doing the initialization yourself, you should always use one of these functions to declare a new object, or else you will run into validation or API errors. In the generated API, they are identical to "untyped" structs, except they have the special static initialization functions, and a static const field giving the correct `VkStructureType` value.
+These are API structs that are considered "typed", and have a `VkStructureType` enum as their first field. Since C# structs do not allow custom default initialization, there is a special `New(out)` static function added to these types which sets the structure type field to the correct value. If you are not doing the initialization yourself, you should always use this function to declare a new object, or else you will run into validation or API errors. These are otherwise identical to the "untyped" structs (which also technically have the `New(out)` function for symmetry, even though it's not required for initializing "untyped" structs).
 
-* **Note: Always use `Vk.<StructureType>.New(out var <name>)` instead of `Vk.<StructureType> <name> = new()` for "typed" structs, if you are not performing initialization yourself. This is the single biggest functional departure from the C API.**
+* **Note: Always use `Vk.<StructureType>.New(out var <name>)` instead of `Vk.<StructureType> <name> = new()` for "typed" structs, if you are not performing initialization yourself. This is the single biggest functional departure from the C API, and probably the hardest to train yourself to do. If it helps, just initialize all structs (even "untyped" ones) with this function.**
 
 ### Constants
 
@@ -38,11 +36,15 @@ Constant values (either macros or enums in the API spec) are placed into the spe
 
 ### Handles
 
-These types are special opaque handles (or pointers) to specific objects that have a lifetime that is controlled by the API. They can be implicitly cast to `bool`, which gives their validity (just like the implicit pointer->bool cast present in C/C++). In the generated API, they are structs that have a simple, opaque `void*` handle as their only field, making them binary compatible with normal pointer/handle values.
+Handles are a unique case in VVK, since each handle type is split into two separate types for different uses.
+
+All raw handles exist as a struct of type `Vk.Handle<TYPE>`. This struct is 8-bytes large, and contains a raw pointer as the handle, making this the type that is used for interop with native code. It can be implicitly cast to `bool` to check for nullity.
+
+Each handle also has a complex class type that follows standard naming conventions. Along with containing the raw handle, they also contain references to associated handle types (such as the parent, instance, and device for the object, where applicable). They also contain functions that map to the API functions associated with the handle type. These are implicitly cast-able to their associated raw handle type, providing type safety for an otherwise indistinguishable raw handle `void*`. These types are used as the generic argument for their associated raw handle (e.g. `Vk.Instance` is associated with `Vk.Handle<Vk.Instance>`.
 
 ### Function Tables
 
-There are two function table types: `Vk.InstanceFunctionTable`, and `Vk.DeviceFunctionTable`. These do not have an equivalent API type, and are present to make up for the fact that C# does not have global functions. Both are constructed with a valid `Vk.Instance` and `Vk.Device` handle, respectively, as all as an API version, and will load all available core and extension functions. Global functions not associated with an instance or device can be found as static fields in `Vk.InstanceFunctionTable`, and are available immediately since they are populated by the static constructor. The tables use `vkGetInstanceProcAddr` and `vkGetDeviceProcAddr` internally to get the most direct and efficient function handle for each of the functions. In the generated API, these are the only two reference `class` types.
+There are two function table types: `Vk.InstanceFunctionTable`, and `Vk.DeviceFunctionTable`. These do not have an equivalent API type, and are present to make up for the fact that C# does not have global functions. Both are constructed with a valid `Vk.Instance` and `Vk.Device` handle, respectively, as all as an API version, and will load all available core and extension functions. Global functions not associated with an instance or device can be found as static fields in `Vk.InstanceFunctionTable`, and are available immediately since they are populated by the static constructor. The tables use `vkGetInstanceProcAddr` and `vkGetDeviceProcAddr` internally to get the most direct and efficient function handle for each of the functions.
 
 ### Utility Types
 
@@ -53,34 +55,11 @@ These are a small set of special hand-crafted types that are used in place of ty
 * `Vk.FixedString` - a fixed-size struct that replaces `char[]` fields for in-place string data.
 * `Vk.LUID` and `Vk.UUID` - Fixed-size structs that contain in-place LUID and UUID values.
 * `Vk.Version` - A replacement for the uint32 version values found in the API, and the `VK_MAKE_VERSION` macro.
-
-## OOP Wrapper Types
-
-For those who want a thin layer of abstraction over the raw API for the core objects, there are some additional classes in the `VVK` namespace which provide this. These map directly to all of the object types used as the first argument to the API functions.
-
-* `VulkanInstance` - A wrapper around a `VkInstance` handle which provides `IDisposable` functionality. It also contains some utilities for enumerating physical devices, instance extensions, and layers.
-* `VulkanPhysicalDevice` - A wrapper around a `VkPhysicalDevice` handle which provides easy access to the device properties, device features, memory properties, and queue properties without extra enumeration required. It also contains utility functions for more easily creating logical devices.
-* `VulkanDevice` - A wrapper around a `VkDevice` handle which provides `IDisposable` functionality. It contains a small set of functionality for creating queues and a few other objects.
-* `VulkanQueue` - A wrapper around a `VkDeviceQueue` handle, and information about the queue family it comes from. Also provides internal synchronization mechanisms to make all accesses to the queue thread-safe.
-* `VulkanCommandBuffer` - A wrapper around a `VkCommandBuffer` handle. Exists mostly to shorten the many many `vkCmd...` functions, and to encapsulate the concept of the command buffer.
-
-Most of these types can be constructed from the raw handles, which means that you can take objects created through the raw API and create the managed objects out of them.
-
-There are additionally a few utility types:
-
-* `NativeString` - Contains a handle to native string data in unmanaged memory. The `Data` field can be used as a `byte*` in any place in the API. It uses `IDisposable` and a destructor to ensure no memory leaks.
-* `NativeStringList` - Contains multiple handles to native string data in unmanaged memory, as well as a collection of the handles. This type can be used in `byte**` fields which indicate a list of strings. It is also protected against memory leaks.
+* `Vk.NativeString` - A native UTF-8 encoded string which can act as `byte*` in the API (implements `IDisposable`).
+* `Vk.NativeStringList` - A list of native UTF-8 encoded strings which can act as `byte**` in the API (implements `IDisposable`).
 
 ## Using the API
 
 To use the raw API, just make function calls and objects like you would with the standard C API. Other than a few naming changes, the code should be pretty straightforward to translate from any tutorial or code base that utilizes the C API. The main difference is that you have to initialize function tables for the instance and device.
 
-To use the OOP wrappers, the following functionalities are important (in approximate order-of-operations):
-
-* `static VulkanInstance.Extensions` and `static VulkanInstance.Layers` to get the supported instance extensions and layers.
-* `static VulkanInstance.Create(...)` to actually create an instance object.
-* `VulkanInstance.Devices` to enumerate the physical devices on the system.
-* The fields in `VulkanPhysicalDevice` instances to get the device properties and features.
-* `VulkanPhysicalDevice.CreateDevice(...)` to create a logical device handle from a physical device.
-* The queue functions in `VulkanDevice` to get handles to the device queues.
-* The constructor for `VulkanCommandBuffer` to create OOP wrappers for command buffer handles.
+You can decide to use raw handles and the function tables directly, or construct the aggregate handle types and use their functions in place of the function tables. You can also do some mixture of both, as either paradigm is easily interchangeable and compatible.
