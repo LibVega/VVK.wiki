@@ -57,6 +57,8 @@ These are a small set of special hand-crafted types that are used in place of ty
 * `Vk.Version` - A replacement for the uint32 version values found in the API, and the `VK_MAKE_VERSION` macro.
 * `Vk.NativeString` - A native UTF-8 encoded string which can act as `byte*` in the API (implements `IDisposable`).
 * `Vk.NativeStringList` - A list of native UTF-8 encoded strings which can act as `byte**` in the API (implements `IDisposable`).
+* `Vk.InstanceData` - A data collator type that can provide values relating to a `Vk.Instance`.
+* `Vk.PhysicalDeviceData` - A data collator type that can provide values relating to a `Vk.PhysicalDevice`.
 
 ## Using the API
 
