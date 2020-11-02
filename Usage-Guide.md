@@ -1,6 +1,6 @@
 This page is an overview about the types in the library, and how to use the library.
 
-To start, simply add a reference to `VVK.dll` or the Nuget package in your project. Your project needs to be targeting .NET 5 and C# 9.
+To start, simply add a reference to `VVK.dll` or the Nuget package in your project. Your project needs to be targeting .NET 5 and C# 9, and must be built for the `x64` architecture.
 
 ## Namespaces
 
