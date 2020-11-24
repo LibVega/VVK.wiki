@@ -1,14 +1,16 @@
 This page contains some notes about how names in the API were translated in the generated API.
 
+*Note:* API naming conventions changed in 1.2.162. This page reflects these changes.
+
 ### Types
 
-Type names in the API take the form "Vk<StructName><Extension>" in TitleCase. The generated API keeps the names, but moves the extension to be the namespace name. Bitmask types (which end in "FlagBits") is changed to "Flags".
+Type names are equivalent to their C API names. Bitmask types use their `...Flags` naming, instead of the `...FlagBits` naming.
 
 Examples:
 
-* `VkExtent3D` -> `Vk.Extent3D`
-* `VkSurfaceKHR` -> `Vk.KHR.Surface`
-* `VkMemoryAllocateFlagBits` -> `Vk.MemoryAllocateFlags`
+* `VkExtent3D` -> `VkExtent3D`
+* `VkSurfaceKHR` -> `VkSurfaceKHR`
+* `VkMemoryAllocateFlagBits` -> `VkMemoryAllocateFlags`
 
 ### Struct Fields
 
@@ -22,26 +24,26 @@ Additionally, the ending "_BIT" is removed from enum values that are used as bit
 
 Examples:
 
-* `VK_COMPARE_OP_NEVER` -> `Never` (in the `CompareOp` enum)
-* `VK_DYNAMIC_STATE_DISCARD_RECTANGLE_EXT` -> `DiscardRectangleEXT` (in the `DynamicState` enum)
-* `VK_IMAGE_TYPE_1D` -> `E1D` (in the `ImageType` enum)
-* `VK_MEMORY_ALLOCATE_DEVICE_MASK_BIT` -> `DeviceMask` (in the `MemoryAllocateFlags` enum)
+* `VK_COMPARE_OP_NEVER` -> `VkCompareOp.Never`
+* `VK_DYNAMIC_STATE_DISCARD_RECTANGLE_EXT` -> `VkDynamicState.DiscardRectangleExt`
+* `VK_IMAGE_TYPE_1D` -> `VkImageType.E1D`
+* `VK_MEMORY_ALLOCATE_DEVICE_MASK_BIT` -> `VkMemoryAllocateFlags.DeviceMask`
 
 ### Handles
 
-Handle types are split into two different components in the API. The raw handles (basically just a wrapped `void*`) are in the type `Vk.Handle<TYPE>`, where `TYPE` matches one of the wrapper classes generated for the handles. These wrapper classes have names like the struct types, but contain references to function tables and related handles, as well as the functions related to the object. These can be freely cast to the raw handle types, making them a nice solution to keeping the raw handles compatible with unmanaged code.
+Handle types are split into two different components in the API. The raw handles (basically just a wrapped `void*`) are in the type `VulkanHandle<VkTYPE>`, where `VkTYPE` matches one of the wrapper classes generated for the handles. These wrapper classes have names like the struct types, but contain references to function tables and related handles, as well as the functions related to the object. These can be freely cast to the raw handle types, making them a nice solution to keeping the raw handles compatible with unmanaged code.
 
 Examples:
 
-* `Vk.Instance` and the associated `Vk.Handle<Vk.Instance>`
-* `Vk.Device` and the associated `Vk.Handle<Vk.Device>`
+* `VkInstance` and the associated `VulkanHandle<VkInstance>`
+* `VkDevice` and the associated `VulkanHandle<VkDevice>`
 
 ### Constants
 
-Constant values keep their API names, minus the "VK\_", and get placed in the `Vk.Constants` static class. This includes the "\*\_SPEC\_VERSION" and "\*\_EXTENSION\_NAME" constants.
+Constant values keep their API names, minus the "VK\_", and get placed in the `VkConstants` static class. This includes the "\*\_SPEC\_VERSION" and "\*\_EXTENSION\_NAME" constants.
 
 Examples:
 
-* `VK_TRUE` -> `Vk.Constants.TRUE`
-* `VK_UUID_SIZE` -> `Vk.Constants.UUID_SIZE`
-* `VK_KHR_SURFACE_SPEC_VERSION` -> `Vk.Constants.KHR_SURFACE_SPEC_VERSION`
+* `VK_TRUE` -> `VkConstants.TRUE`
+* `VK_UUID_SIZE` -> `VkConstants.UUID_SIZE`
+* `VK_KHR_SURFACE_SPEC_VERSION` -> `VkConstants.KHR_SURFACE_SPEC_VERSION`
